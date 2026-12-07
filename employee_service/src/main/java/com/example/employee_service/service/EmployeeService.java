@@ -1,7 +1,12 @@
 package com.example.employee_service.service;
 
+import java.util.List;
+
 import org.modelmapper.ModelMapper;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.cloud.client.ServiceInstance;
+import org.springframework.cloud.client.discovery.DiscoveryClient;
+import org.springframework.context.annotation.Bean;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestTemplate;
@@ -22,15 +27,46 @@ public class EmployeeService {
     ModelMapper mmap;
 
     @Autowired
+    RestTemplate restTemplate;
+
+    @Autowired
+    DiscoveryClient discoveryClient;
+
+    // @Autowired
+    // WebClient webClient;
+
+    @Autowired
     AddressClient addressClient;
 
     public EmployeeResponse getEmployeeById(int id) {
+
         Employee employee = repo.findById(id).get();
         EmployeeResponse empres = mmap.map(employee, EmployeeResponse.class);
-        ResponseEntity<AddressResponse> addresEntity = addressClient.getAddressEmployeeById(id);
-        AddressResponse addres = addresEntity.getBody();
+
+        // ResponseEntity<AddressResponse> addresEntity =
+        // addressClient.getAddressEmployeeById(id);
+
+        AddressResponse addres = callAddressServiceUsingRestTemplate(id);
+
         empres.setAddressResponse(addres);
+
         return empres;
+    }
+
+    // private AddressResponse callAddressServiceUsingWebClient(int id) {
+    // return webClient.get()
+    // .uri("http://localhost:9090/address-service/address/" + id)
+    // .retrieve()
+    // .bodyToMono(AddressResponse.class)
+    // .block();
+    // }
+
+    private AddressResponse callAddressServiceUsingRestTemplate(int id) {
+
+        List<ServiceInstance> instances = discoveryClient.getInstances("address-service");
+        ServiceInstance serviceInstance = instances.get(0);
+        String url = serviceInstance.getUri().toString();
+        return restTemplate.getForObject(url + "/address-api/api/address/" + id, AddressResponse.class);
     }
 
 }
