@@ -72,11 +72,14 @@ public class EmployeeService {
         // ServiceInstance serviceInstance = instances.get(0);
         // String url = serviceInstance.getUri().toString();
 
-        ServiceInstance serviceInstances = loadBalancerClient.choose("address-service");
-        String uri = serviceInstances.getUri().toString();
+        // ServiceInstance serviceInstances =
+        // loadBalancerClient.choose("address-service");
+        // String uri = serviceInstances.getUri().toString();
 
-        System.out.println("URI: >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>.." + uri);
-        return restTemplate.getForObject(uri + "/address-api/api/address/" + id, AddressResponse.class);
+        // System.out.println("URI: >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>.." +
+        // uri);
+        return restTemplate.getForObject("localhost://address-service/address-api/api/address/" + id,
+                AddressResponse.class);
     }
 
 }
