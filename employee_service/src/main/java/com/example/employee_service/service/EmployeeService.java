@@ -6,6 +6,7 @@ import org.modelmapper.ModelMapper;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.cloud.client.ServiceInstance;
 import org.springframework.cloud.client.discovery.DiscoveryClient;
+import org.springframework.cloud.client.loadbalancer.LoadBalancerClient;
 import org.springframework.context.annotation.Bean;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
@@ -30,7 +31,10 @@ public class EmployeeService {
     RestTemplate restTemplate;
 
     @Autowired
-    DiscoveryClient discoveryClient;
+    LoadBalancerClient loadBalancerClient;
+
+    // @Autowired
+    // DiscoveryClient discoveryClient;
 
     // @Autowired
     // WebClient webClient;
@@ -63,10 +67,16 @@ public class EmployeeService {
 
     private AddressResponse callAddressServiceUsingRestTemplate(int id) {
 
-        List<ServiceInstance> instances = discoveryClient.getInstances("address-service");
-        ServiceInstance serviceInstance = instances.get(0);
-        String url = serviceInstance.getUri().toString();
-        return restTemplate.getForObject(url + "/address-api/api/address/" + id, AddressResponse.class);
+        // List<ServiceInstance> instances =
+        // discoveryClient.getInstances("address-service");
+        // ServiceInstance serviceInstance = instances.get(0);
+        // String url = serviceInstance.getUri().toString();
+
+        ServiceInstance serviceInstances = loadBalancerClient.choose("address-service");
+        String uri = serviceInstances.getUri().toString();
+
+        System.out.println("URI: >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>.." + uri);
+        return restTemplate.getForObject(uri + "/address-api/api/address/" + id, AddressResponse.class);
     }
 
 }
