@@ -11,6 +11,7 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestTemplate;
+import org.springframework.web.reactive.function.client.WebClient;
 
 import com.example.employee_service.entity.Employee;
 import com.example.employee_service.feignclient.AddressClient;
@@ -36,8 +37,8 @@ public class EmployeeService {
     // @Autowired
     // DiscoveryClient discoveryClient;
 
-    // @Autowired
-    // WebClient webClient;
+    @Autowired
+    WebClient webClient;
 
     @Autowired
     AddressClient addressClient;
@@ -49,21 +50,21 @@ public class EmployeeService {
 
         // ResponseEntity<AddressResponse> addresEntity =
         // addressClient.getAddressEmployeeById(id);
-
-        AddressResponse addres = callAddressServiceUsingRestTemplate(id);
+        ResponseEntity<AddressResponse> addresEntity = addressClient.getAddressEmployeeById(id);
+        AddressResponse addres = addresEntity.getBody();
 
         empres.setAddressResponse(addres);
 
         return empres;
     }
 
-    // private AddressResponse callAddressServiceUsingWebClient(int id) {
-    // return webClient.get()
-    // .uri("http://localhost:9090/address-service/address/" + id)
-    // .retrieve()
-    // .bodyToMono(AddressResponse.class)
-    // .block();
-    // }
+    private AddressResponse callAddressServiceUsingWebClient(int id) {
+        return webClient.get()
+                .uri("/address/" + id)
+                .retrieve()
+                .bodyToMono(AddressResponse.class)
+                .block();
+    }
 
     private AddressResponse callAddressServiceUsingRestTemplate(int id) {
 
